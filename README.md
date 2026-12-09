@@ -116,7 +116,7 @@ npm run build      # 把 playground 打包到 dist/
 | 产物（Vite 生产构建） | 大小 |
 |---|---|
 | playground（上面截图里的页面） | 25.39 kB，gzip 8.39 kB |
-| 只有一个 `.jazor` 文件的最小应用（运行时 + 组件） | 6.69 kB，gzip 2.66 kB |
+| 只有一个 `.jazor` 文件的最小应用（运行时 + 组件） | 6.74 kB，gzip 2.69 kB |
 
 运行时没有任何依赖，也不需要序列化或 hydration；编译器只依赖 `acorn` 和 `magic-string`，只在构建期运行，不进产物。
 
