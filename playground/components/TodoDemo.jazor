@@ -1,0 +1,141 @@
+<div class="todo">
+    <form class="add-row" @onsubmit:preventDefault="add">
+        <input
+            @ref="inputEl"
+            @bind="draft"
+            placeholder="输入待办事项，按回车添加..."
+        />
+        <button type="submit" disabled="@(!draft.trim())">添加</button>
+    </form>
+
+    <div class="toolbar">
+        <span>剩余：<strong>@remaining</strong> / @items.length 项</span>
+        <div class="filters">
+            <button class="@(filter === 'all' ? 'active' : '')" @onclick="() => filter = 'all'">全部</button>
+            <button class="@(filter === 'active' ? 'active' : '')" @onclick="() => filter = 'active'">未完成</button>
+            <button class="@(filter === 'done' ? 'active' : '')" @onclick="() => filter = 'done'">已完成</button>
+        </div>
+    </div>
+
+    @if (visibleItems.length === 0) {
+        <p class="empty">当前筛选条件下暂无任务</p>
+    } else {
+        <ul class="list">
+            @for (const item of visibleItems) {
+                <li @key="item.id" class="row @(item.done ? 'done' : '')">
+                    <label class="item-label">
+                        <input type="checkbox" @bind="item.done" />
+                        <span>@item.title</span>
+                    </label>
+                    <button class="del" @onclick="() => remove(item.id)">删除</button>
+                </li>
+            }
+        </ul>
+    }
+</div>
+
+@code {
+    let inputEl;
+    let draft = $state("");
+    let filter = $state("all");
+    let items = $state([
+        { id: 1, title: "完成 Jazor & Arazor 统一语法规范", done: true },
+        { id: 2, title: "跑通 Jazor 编译器与 Signal 运行时", done: true },
+        { id: 3, title: "下一步：启动 Arazor + Avalonia NativeAOT", done: false }
+    ]);
+
+    const remaining = $derived(items.filter((x) => !x.done).length);
+    const visibleItems = $derived(
+        filter === "all"
+            ? items
+            : filter === "done"
+            ? items.filter((x) => x.done)
+            : items.filter((x) => !x.done)
+    );
+
+    function add() {
+        const text = draft.trim();
+        if (!text) return;
+        items.push({ id: Date.now(), title: text, done: false });
+        draft = "";
+        inputEl?.focus();
+    }
+
+    function remove(id) {
+        const idx = items.findIndex((x) => x.id === id);
+        if (idx !== -1) items.splice(idx, 1);
+    }
+}
+
+<style scoped>
+    .todo { display: flex; flex-direction: column; gap: 12px; }
+    .add-row { display: flex; gap: 8px; }
+    .add-row input {
+        flex: 1;
+        padding: 8px 12px;
+        border-radius: 8px;
+        border: 1px solid #475569;
+        background: #0f172a;
+        color: #f8fafc;
+    }
+    .add-row button {
+        padding: 8px 16px;
+        border-radius: 8px;
+        border: none;
+        background: #0284c7;
+        color: #fff;
+        cursor: pointer;
+    }
+    .add-row button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 13px;
+        color: #94a3b8;
+    }
+    .filters { display: flex; gap: 6px; }
+    .filters button {
+        padding: 4px 10px;
+        border-radius: 6px;
+        border: 1px solid #334155;
+        background: transparent;
+        color: #cbd5e1;
+        cursor: pointer;
+    }
+    .filters button.active {
+        background: #0284c7;
+        border-color: #0284c7;
+        color: #fff;
+    }
+    .list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+    .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 12px;
+        border-radius: 8px;
+        background: #0f172a;
+        border: 1px solid #334155;
+    }
+    .row.done span {
+        text-decoration: line-through;
+        color: #64748b;
+    }
+    .item-label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .del {
+        border: none;
+        background: transparent;
+        color: #f87171;
+        cursor: pointer;
+        font-size: 12px;
+    }
+    .empty { color: #64748b; text-align: center; margin: 12px 0; }
+</style>

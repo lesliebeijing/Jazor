@@ -1,0 +1,39 @@
+<label class="field">
+    @if (label) {
+        <span class="label">@label</span>
+    }
+    <input
+        class="input"
+        type="text"
+        value="@Value"
+        placeholder="@placeholder"
+        @oninput="(e) => ValueChanged?.(e.target.value)"
+    />
+</label>
+
+@code {
+    let { label = "", placeholder = "", Value = "", ValueChanged } = $props();
+}
+
+<style scoped>
+    .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+    .label {
+        font-size: 13px;
+        color: #94a3b8;
+    }
+    .input {
+        padding: 8px 12px;
+        border-radius: 8px;
+        border: 1px solid #475569;
+        background: #0f172a;
+        color: #f8fafc;
+        outline: none;
+    }
+    .input:focus {
+        border-color: #38bdf8;
+    }
+</style>

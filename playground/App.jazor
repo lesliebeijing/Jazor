@@ -1,0 +1,97 @@
+@import Card from './components/Card.jazor';
+@import CounterDemo from './components/CounterDemo.jazor';
+@import TodoDemo from './components/TodoDemo.jazor';
+@import CustomInput from './components/CustomInput.jazor';
+
+@* Jazor Playground Root Component *@
+<main class="page">
+    <header class="hero">
+        <h1>Jazor Playground</h1>
+        <p>Razor 单文件语法 + 细粒度 Signals（零 VDOM），当前用户：<strong>@username</strong></p>
+    </header>
+
+    <div class="grid">
+        <Card title="1. 计数器 + @@if / @@switch">
+            <CounterDemo />
+        </Card>
+
+        <Card title="2. 组件 Props + 插槽 + @@bind-Value">
+            <div @slot="header" class="custom-header">
+                <strong>2. 具名插槽 &amp; 组件双向绑定</strong>
+                <span class="tag">Mounted: @mountedStatus</span>
+            </div>
+
+            <CustomInput
+                label="修改顶部用户名（@@bind-Value）"
+                placeholder="输入名字..."
+                @bind-Value="username"
+            />
+            <p class="hint">实时镜像：你好，@username！（邮箱保留字面量：dev@jazor.org）</p>
+
+            <div @slot="footer">
+                通过 <code>@@slot="header"</code> 与 <code>@@children</code> 驱动插槽渲染
+            </div>
+        </Card>
+
+        <div class="span-2">
+            <Card title="3. TodoList（@@for + @@key + 深层响应式 @@bind）">
+                <TodoDemo />
+            </Card>
+        </div>
+    </div>
+</main>
+
+@code {
+    let username = $state("Leslie");
+    let mountedStatus = $state("初始化中...");
+
+    onMount(() => {
+        mountedStatus = "已挂载 ✓";
+    });
+}
+
+<style scoped>
+    .page {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 32px 20px 60px;
+    }
+    .hero {
+        margin-bottom: 24px;
+    }
+    .hero h1 {
+        margin: 0 0 6px;
+        font-size: 28px;
+        color: #f8fafc;
+    }
+    .hero p {
+        margin: 0;
+        color: #94a3b8;
+    }
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+    .span-2 {
+        grid-column: span 2;
+    }
+    .custom-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+    }
+    .tag {
+        font-size: 12px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: #064e3b;
+        color: #6ee7b7;
+    }
+    .hint {
+        margin-top: 12px;
+        font-size: 14px;
+        color: #cbd5e1;
+    }
+</style>

@@ -1,0 +1,52 @@
+<section class="card">
+    <header class="card-header">
+        @if (slots.header) {
+            @slots.header
+        } else {
+            <h3>@title</h3>
+        }
+    </header>
+    <div class="card-body">
+        @children
+    </div>
+    @if (slots.footer) {
+        <footer class="card-footer">
+            @slots.footer
+        </footer>
+    }
+</section>
+
+@code {
+    let { title = "卡片" } = $props();
+}
+
+<style scoped>
+    .card {
+        background: #1e293b;
+        border: 1px solid #334155;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+    .card-header {
+        padding: 14px 18px;
+        border-bottom: 1px solid #334155;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .card-header h3 {
+        margin: 0;
+        font-size: 16px;
+        color: #f8fafc;
+    }
+    .card-body {
+        padding: 18px;
+    }
+    .card-footer {
+        padding: 10px 18px;
+        border-top: 1px solid #334155;
+        background: #172033;
+        font-size: 13px;
+        color: #94a3b8;
+    }
+</style>

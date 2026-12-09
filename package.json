@@ -1,0 +1,28 @@
+{
+  "name": "jazor",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Razor-syntax fine-grained reactive UI framework for the Web (JS/TS)",
+  "exports": {
+    "./runtime": "./src/runtime/index.ts",
+    "./compiler": "./src/compiler/index.ts",
+    "./vite-plugin": "./src/vite-plugin/index.ts"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "acorn": "^8.14.0",
+    "magic-string": "^0.30.17"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "happy-dom": "^17.4.4",
+    "typescript": "^5.8.0",
+    "vite": "^6.2.0",
+    "vitest": "^3.1.0"
+  }
+}
