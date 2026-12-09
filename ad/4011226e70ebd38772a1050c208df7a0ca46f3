@@ -1,0 +1,75 @@
+vitest.config.ts
+  s_ea5405a2f568e8::t_f157ff4e854b4e 1-20
+src/compiler/ast.ts
+  s_ea5405a2f568e8::t_f157ff4e854b4e 1-148
+src/jazor.d.ts
+  s_ea5405a2f568e8::t_f157ff4e854b4e 1-5
+src/runtime/signals.ts
+  s_ea5405a2f568e8::t_f157ff4e854b4e 1-524
+.gitignore
+  s_ea5405a2f568e8::t_f157ff4e854b4e 1-8
+src/compiler/css.ts
+  s_ea5405a2f568e8::t_f157ff4e854b4e 1-173
+package.json
+  s_ea5405a2f568e8::t_f157ff4e854b4e 1-28
+playground/index.html
+  s_ea5405a2f568e8::t_f157ff4e854b4e 1-24
+src/runtime/dom.ts
+  s_ea5405a2f568e8::t_f157ff4e854b4e 1-628
+src/compiler/script.ts
+  s_ea5405a2f568e8::t_f157ff4e854b4e 1-540
+tsconfig.json
+  s_ea5405a2f568e8::t_f157ff4e854b4e 1-20
+tests/parser.test.ts
+  s_ea5405a2f568e8::t_f157ff4e854b4e 1-139
+playground/App.jazor
+  s_ea5405a2f568e8::t_f157ff4e854b4e 1-97
+playground/components/Card.jazor
+  s_ea5405a2f568e8::t_f157ff4e854b4e 1-52
+src/compiler/codegen.ts
+  s_ea5405a2f568e8::t_f157ff4e854b4e 1-482
+playground/components/CounterDemo.jazor
+  s_ea5405a2f568e8::t_f157ff4e854b4e 1-109
+playground/components/CustomInput.jazor
+  s_ea5405a2f568e8::t_f157ff4e854b4e 1-39
+src/vite-plugin/index.ts
+  s_ea5405a2f568e8::t_f157ff4e854b4e 1-42
+tests/signals.test.ts
+  s_ea5405a2f568e8::t_f157ff4e854b4e 1-142
+vite.config.ts
+  s_ea5405a2f568e8::t_f157ff4e854b4e 1-21
+src/compiler/index.ts
+  s_ea5405a2f568e8::t_f157ff4e854b4e 1-12
+playground/main.ts
+  s_ea5405a2f568e8::t_f157ff4e854b4e 1-4
+src/compiler/parser.ts
+  s_ea5405a2f568e8::t_f157ff4e854b4e 1-1302
+src/runtime/index.ts
+  s_ea5405a2f568e8::t_f157ff4e854b4e 1-44
+playground/components/TodoDemo.jazor
+  s_ea5405a2f568e8::t_f157ff4e854b4e 1-141
+tests/compiler-dom.test.ts
+  s_ea5405a2f568e8::t_f157ff4e854b4e 1-165
+package-lock.json
+  s_ea5405a2f568e8::t_803564c383872e 1-1709
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "5.30.13",
+  "base_commit_sha": "ad4011226e70ebd38772a1050c208df7a0ca46f3",
+  "prompts": {},
+  "sessions": {
+    "s_ea5405a2f568e8": {
+      "agent_id": {
+        "tool": "zcode",
+        "id": "sess_bf6945b9-c563-4d9a-8c8c-80b929a9697a",
+        "model": "GLM-5.4"
+      },
+      "human_author": "fanglin <fl_beijing@126.com>",
+      "custom_attributes": {
+        "stats_models": {"GLM-5.4":{"additions":4909}},
+        "stats_total_additions": 4909
+      }
+    }
+  }
+}
