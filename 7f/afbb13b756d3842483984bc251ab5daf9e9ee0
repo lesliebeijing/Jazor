@@ -1,0 +1,33 @@
+README.md
+  s_ea5405a2f568e8::t_83d42b5b22b3b1 576
+  s_ea5405a2f568e8::t_39e8d2f3265203 499-501
+  s_ea5405a2f568e8::t_ed2d9883a2e944 315
+  s_ea5405a2f568e8::t_88628c01c40923 357
+  s_ea5405a2f568e8::t_c534a357a5344b 1-314,316-356,358-498,502-575,577-595
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "5.30.13",
+  "base_commit_sha": "7fafbb13b756d3842483984bc251ab5daf9e9ee0",
+  "prompts": {},
+  "humans": {
+    "h_b6170ff743a2db": {
+      "author": "fanglin <fl_beijing@126.com>"
+    }
+  },
+  "sessions": {
+    "s_ea5405a2f568e8": {
+      "agent_id": {
+        "tool": "zcode",
+        "id": "sess_bf6945b9-c563-4d9a-8c8c-80b929a9697a",
+        "model": "GLM-5.4"
+      },
+      "human_author": "fanglin <fl_beijing@126.com>",
+      "custom_attributes": {
+        "stats_models": {"GLM-5.4":{"additions":1166,"deletions":576}},
+        "stats_total_additions": 1166,
+        "stats_total_deletions": 576
+      }
+    }
+  }
+}
