@@ -1,0 +1,29 @@
+package-lock.json
+  s_ea5405a2f568e8::t_f95ff554741ade 721-737
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "5.30.13",
+  "base_commit_sha": "c34c34b9e2c0a5b7e6133bae15793ba1288f0596",
+  "prompts": {},
+  "humans": {
+    "h_b6170ff743a2db": {
+      "author": "fanglin <fl_beijing@126.com>"
+    }
+  },
+  "sessions": {
+    "s_ea5405a2f568e8": {
+      "agent_id": {
+        "tool": "zcode",
+        "id": "sess_bf6945b9-c563-4d9a-8c8c-80b929a9697a",
+        "model": "GLM-5.4"
+      },
+      "human_author": "fanglin <fl_beijing@126.com>",
+      "custom_attributes": {
+        "stats_models": {"GLM-5.4":{"additions":501,"deletions":32}},
+        "stats_total_additions": 501,
+        "stats_total_deletions": 32
+      }
+    }
+  }
+}
