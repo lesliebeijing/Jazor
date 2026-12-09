@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compileJazor } from '../src/compiler/index.ts';
+import { compileJazor, JazorCompileError } from '../src/compiler/index.ts';
 import { mount } from '../src/runtime/index.ts';
 import App from '../playground/App.jazor';
 import CounterDemo from '../playground/components/CounterDemo.jazor';
@@ -162,4 +162,40 @@ describe('Jazor Compiler + DOM E2E (via vite-plugin-jazor)', () => {
     // Parameter `count` inside `shadowed(count)` MUST NOT be rewritten to `__s_count.value`
     expect(code).toMatch(/function shadowed\(count\)\s*\{\s*return count \+ 1;\s*\}/);
   });
+
+  it('rejects $state / $derived / $props outside a single top-level declaration, with file and line', () => {
+    const compileError = (source: string): JazorCompileError => {
+      try {
+        compileJazor(source, { filename: 'Bad.jazor' });
+      } catch (e) {
+        return e as JazorCompileError;
+      }
+      throw new Error('expected a compile error');
+    };
+
+    // several declarators in one statement: none of them would be transformed
+    const error = compileError('<p>@a</p>\n@code {\n    let a = $state(1), b = $state(2);\n}');
+    expect(error).toBeInstanceOf(JazorCompileError);
+    expect(error.message).toBe(
+      '[Jazor Compile Error] Bad.jazor:3 — `$state` is only supported as the initializer of one top-level ' +
+        'declaration per statement, e.g. `let count = $state(0)`, `const doubled = $derived(count * 2)`, ' +
+        '`let { title } = $props()`. Found: `let a = $state(1), b = $state(2);`'
+    );
+
+    // inside a function, as an argument, and with the other macros
+    expect(compileError('@code {\n    function init() {\n        let x = $state(1);\n    }\n}').message).toMatch(
+      /Bad\.jazor:3 — `\$state`/
+    );
+    expect(compileError('@code {\n    run($state(1));\n}').message).toMatch(/Bad\.jazor:2 — `\$state`/);
+    expect(compileError('@code {\n    let a = $derived(1), b = $derived.by(() => 2);\n}').message).toMatch(
+      /Bad\.jazor:2 — `\$derived`/
+    );
+    expect(compileError('@code {\n    let [a] = $props();\n}').message).toMatch(/Bad\.jazor:2 — `\$props`/);
+
+    // the supported forms still compile, also across several @code blocks
+    expect(() =>
+      compileJazor('@code {\n    let a = $state(1);\n}\n<p>@a</p>\n@code {\n    const b = $derived(a + 1);\n}')
+    ).not.toThrow();
+  });
+
 });

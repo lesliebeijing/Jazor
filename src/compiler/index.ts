@@ -2,7 +2,12 @@ import { parseJazor, JazorParseError } from './parser.ts';
 import { generateCode, type CompileOptions, type CompileResult } from './codegen.ts';
 
 export { parseJazor, JazorParseError } from './parser.ts';
-export { generateCode, type CompileOptions, type CompileResult } from './codegen.ts';
+export {
+  generateCode,
+  JazorCompileError,
+  type CompileOptions,
+  type CompileResult,
+} from './codegen.ts';
 export { scopeCss, createScopeId } from './css.ts';
 export type * from './ast.ts';
 

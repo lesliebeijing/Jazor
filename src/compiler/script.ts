@@ -8,10 +8,20 @@ export type BindingInfo =
   | { kind: 'loopVar'; getterName: string }
   | { kind: 'builtin'; replacement: string };
 
+/** A `$state` / `$derived` / `$props` call the compiler does not transform. */
+export interface MisusedMacro {
+  name: string;
+  /** Position inside the combined source of the @code blocks. */
+  offset: number;
+  /** The top-level statement it appears in. */
+  snippet: string;
+}
+
 export interface TransformedScript {
   hoistedImports: string[];
   bodyCode: string;
   bindings: Map<string, BindingInfo>;
+  misusedMacros: MisusedMacro[];
   usesSignal: boolean;
   usesComputed: boolean;
   usesEffect: boolean;
@@ -80,6 +90,45 @@ function getReplacement(binding: BindingInfo): string {
     case 'builtin':
       return binding.replacement;
   }
+}
+
+/**
+ * `$state`, `$derived`, `$derived.by` and `$props` are compile-time macros: the generated module never defines them,
+ * so a call that is not transformed would reach the browser as an undefined global.
+ */
+function macroCallName(callee: AstNode): string | null {
+  if (callee.type === 'Identifier' && ['$state', '$derived', '$props'].includes(callee.name)) {
+    return callee.name;
+  }
+  if (
+    callee.type === 'MemberExpression' &&
+    !callee.computed &&
+    callee.object.type === 'Identifier' &&
+    callee.object.name === '$derived' &&
+    callee.property.type === 'Identifier' &&
+    callee.property.name === 'by'
+  ) {
+    return '$derived.by';
+  }
+  return null;
+}
+
+/** Every macro call below `node`, in source order. */
+function macroCallsIn(node: AstNode | null | undefined, out: AstNode[] = []): AstNode[] {
+  if (!node || typeof node !== 'object') return out;
+  if (node.type === 'CallExpression' && macroCallName(node.callee)) out.push(node);
+  for (const key of Object.keys(node)) {
+    if (key === 'type' || key === 'start' || key === 'end' || key === 'loc') continue;
+    const val = node[key];
+    if (Array.isArray(val)) {
+      for (const item of val) {
+        if (item && typeof item === 'object' && typeof item.type === 'string') macroCallsIn(item, out);
+      }
+    } else if (val && typeof val === 'object' && typeof val.type === 'string') {
+      macroCallsIn(val, out);
+    }
+  }
+  return out;
 }
 
 interface RewriteHooks {
@@ -339,6 +388,7 @@ export function transformCodeBlock(rawCode: string): TransformedScript {
       hoistedImports,
       bodyCode: '',
       bindings,
+      misusedMacros: [],
       usesSignal,
       usesComputed,
       usesEffect,
@@ -350,6 +400,7 @@ export function transformCodeBlock(rawCode: string): TransformedScript {
   const ast = parseModule(rawCode);
   const ms = new MagicString(rawCode);
   const declaredImports = new Set<string>();
+  const misusedMacros: MisusedMacro[] = [];
 
   // Pass 1: Discover top-level imports & reactive macro declarations ($state / $derived / $props)
   const macroStatements = new Set<AstNode>();
@@ -365,6 +416,18 @@ export function transformCodeBlock(rawCode: string): TransformedScript {
     argNode: AstNode | null;
   }> = [];
 
+  // A macro anywhere else (`let a = $state(1), b = $state(2)`, inside a function, as an argument) is not
+  // transformed: report it at compile time instead of leaving an undefined global for the browser.
+  const reportMisusedMacros = (stmt: AstNode) => {
+    for (const call of macroCallsIn(stmt)) {
+      misusedMacros.push({
+        name: macroCallName(call.callee)!,
+        offset: call.start,
+        snippet: rawCode.slice(stmt.start, stmt.end).trim(),
+      });
+    }
+  };
+
   for (const stmt of ast.body as AstNode[]) {
     if (stmt.type === 'ImportDeclaration') {
       hoistedImports.push(rawCode.slice(stmt.start, stmt.end));
@@ -376,7 +439,10 @@ export function transformCodeBlock(rawCode: string): TransformedScript {
       continue;
     }
 
-    if (stmt.type !== 'VariableDeclaration') continue;
+    if (stmt.type !== 'VariableDeclaration') {
+      reportMisusedMacros(stmt);
+      continue;
+    }
 
     // Handle single-declarator macro declarations (`let x = $state(...)`, `const y = $derived(...)`, `let { a } = $props()`)
     if (stmt.declarations.length === 1) {
@@ -424,8 +490,12 @@ export function transformCodeBlock(rawCode: string): TransformedScript {
           continue;
         }
 
-        // $props()
-        if (init.callee.type === 'Identifier' && init.callee.name === '$props') {
+        // $props(): the whole object, or an object pattern; other patterns are reported as misused
+        if (
+          init.callee.type === 'Identifier' &&
+          init.callee.name === '$props' &&
+          (decl.id.type === 'Identifier' || decl.id.type === 'ObjectPattern')
+        ) {
           macroStatements.add(stmt);
           if (decl.id.type === 'Identifier') {
             ms.overwrite(stmt.start, stmt.end, `const ${decl.id.name} = __props;`);
@@ -481,6 +551,7 @@ export function transformCodeBlock(rawCode: string): TransformedScript {
         }
       }
     }
+    reportMisusedMacros(stmt);
   }
 
   const hooks: RewriteHooks = {
@@ -531,6 +602,7 @@ export function transformCodeBlock(rawCode: string): TransformedScript {
     hoistedImports,
     bodyCode: ms.toString().trim(),
     bindings,
+    misusedMacros,
     usesSignal,
     usesComputed,
     usesEffect,

@@ -1,6 +1,7 @@
 import type {
   AttributeValuePart,
   BindAttribute,
+  CodeBlock,
   DirectiveAttribute,
   ElementNode,
   EventAttribute,
@@ -30,6 +31,36 @@ export interface CompileResult {
   scopeId: string | null;
 }
 
+/**
+ * Code the compiler cannot produce (unlike a parse error, this is found after parsing).
+ * Carries file and line in the same format, so the tooling treats both alike.
+ */
+export class JazorCompileError extends Error {
+  line: number;
+  filename: string;
+
+  constructor(message: string, line: number, filename: string) {
+    super(`[Jazor Compile Error] ${filename}:${line} — ${message}`);
+    this.name = 'JazorCompileError';
+    this.line = line;
+    this.filename = filename;
+  }
+}
+
+/** The file line of an offset inside the combined source of the @code blocks (they are joined with a newline). */
+function lineOfCodeOffset(blocks: CodeBlock[], offset: number): number {
+  let remaining = offset;
+  for (const block of blocks) {
+    if (remaining <= block.content.length) {
+      let newlines = 0;
+      for (let i = 0; i < remaining; i++) if (block.content.charCodeAt(i) === 10) newlines++;
+      return block.loc.line + newlines; // content starts right after the `{` on the line of `@code`
+    }
+    remaining -= block.content.length + 1;
+  }
+  return blocks.length > 0 ? blocks[blocks.length - 1].loc.line : 1;
+}
+
 export function generateCode(doc: JazorDocument, options: CompileOptions = {}): CompileResult {
   const filename = options.filename ?? 'Anonymous.jazor';
   const runtimeImport = options.runtimeImport ?? 'jazor/runtime';
@@ -37,6 +68,17 @@ export function generateCode(doc: JazorDocument, options: CompileOptions = {}): 
   // Combine all @code blocks
   const combinedCode = doc.codeBlocks.map((b) => b.content).join('\n');
   const script = transformCodeBlock(combinedCode);
+
+  if (script.misusedMacros.length > 0) {
+    const first = script.misusedMacros[0];
+    throw new JazorCompileError(
+      `\`${first.name}\` is only supported as the initializer of one top-level declaration per statement, ` +
+        `e.g. \`let count = $state(0)\`, \`const doubled = $derived(count * 2)\`, \`let { title } = $props()\`. ` +
+        `Found: \`${first.snippet}\``,
+      lineOfCodeOffset(doc.codeBlocks, first.offset),
+      filename
+    );
+  }
 
   // Built-in template bindings (`children`, `slots`) unless shadowed by user declarations
   const templateBindings = new Map<string, BindingInfo>(script.bindings);
