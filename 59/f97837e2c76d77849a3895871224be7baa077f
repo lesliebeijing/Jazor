@@ -1,0 +1,22 @@
+src/runtime/signals.ts
+  s_ea5405a2f568e8::t_89929b8217601f 118-119,121-125,127-133,135-138,141-142
+  s_ea5405a2f568e8::t_812c2990d32677 462-464
+tests/signals.test.ts
+  s_ea5405a2f568e8::t_5c731cb0060526 123-170
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "5.30.13",
+  "base_commit_sha": "59f97837e2c76d77849a3895871224be7baa077f",
+  "prompts": {},
+  "sessions": {
+    "s_ea5405a2f568e8": {
+      "agent_id": {
+        "tool": "zcode",
+        "id": "sess_bf6945b9-c563-4d9a-8c8c-80b929a9697a",
+        "model": "GLM-5.4"
+      },
+      "human_author": "fanglin <fl_beijing@126.com>"
+    }
+  }
+}
