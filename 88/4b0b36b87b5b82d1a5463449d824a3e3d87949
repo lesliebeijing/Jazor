@@ -1,0 +1,46 @@
+tests/compiler-dom.test.ts
+  s_ea5405a2f568e8::t_3e479335962801 199
+  s_ea5405a2f568e8::t_db94800d971afd 167-174,177-182,186,189-190,193,195
+  s_ea5405a2f568e8::t_cd414a4e557f56 2,165-166,175-176,183-185,187-188,191-192,194,196-198
+  s_ea5405a2f568e8::t_1c85f2e9d26602 200
+src/compiler/index.ts
+  s_ea5405a2f568e8::t_cd414a4e557f56 5-10
+src/compiler/script.ts
+  s_ea5405a2f568e8::t_7224764dcf3054 391,403
+  s_ea5405a2f568e8::t_98b14caebbb538 95-132
+  s_ea5405a2f568e8::t_5e48c5a1a321b3 554
+  s_ea5405a2f568e8::t_ccf570c34a1f07 11-19,24
+  s_ea5405a2f568e8::t_d115f7708c35d3 419-430,442-445
+  s_ea5405a2f568e8::t_88c52f95d26cf7 493-498
+  s_ea5405a2f568e8::t_52b8ede594f4ba 605
+  s_ea5405a2f568e8::t_e2f7fb245bdc57 133
+src/compiler/codegen.ts
+  s_ea5405a2f568e8::t_427b5901fad957 4,34-63,72-81
+  s_ea5405a2f568e8::t_39006b18d8e59d 82
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "5.30.13",
+  "base_commit_sha": "884b0b36b87b5b82d1a5463449d824a3e3d87949",
+  "prompts": {},
+  "humans": {
+    "h_b6170ff743a2db": {
+      "author": "fanglin <fl_beijing@126.com>"
+    }
+  },
+  "sessions": {
+    "s_ea5405a2f568e8": {
+      "agent_id": {
+        "tool": "zcode",
+        "id": "sess_bf6945b9-c563-4d9a-8c8c-80b929a9697a",
+        "model": "GLM-5.4"
+      },
+      "human_author": "fanglin <fl_beijing@126.com>",
+      "custom_attributes": {
+        "stats_models": {"GLM-5.4":{"additions":691,"deletions":349}},
+        "stats_total_additions": 691,
+        "stats_total_deletions": 349
+      }
+    }
+  }
+}
