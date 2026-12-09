@@ -120,6 +120,54 @@ describe('Jazor Signals Runtime', () => {
     dispose();
   });
 
+  it('lets an effect append to a reactive array without subscribing to it', () => {
+    const history = signal<string[]>([]);
+    const count = signal(0);
+
+    const dispose = createRoot((d) => {
+      effect(() => {
+        history.value.push(`count=${count.value}`);
+      });
+      return d;
+    });
+
+    expect(history.value).toEqual(['count=0']);
+    count.value = 1;
+    count.value = 2;
+    expect(history.value).toEqual(['count=0', 'count=1', 'count=2']); // once per change, no loop
+
+    dispose();
+  });
+
+  it('reports an effect that triggers itself with the loop error', () => {
+    const count = signal(0);
+    const go = signal(false);
+
+    expect(() =>
+      createRoot((dispose) => {
+        effect(() => {
+          if (go.value) count.value = count.value + 1;
+          else count.value;
+        });
+        go.value = true; // from now on every run changes the signal it read
+        dispose();
+      })
+    ).toThrow('[Jazor] Infinite reactive effect loop detected.');
+
+    // The guard resets: later flushes work as before.
+    const other = signal(0);
+    const seen: number[] = [];
+    const dispose = createRoot((d) => {
+      effect(() => {
+        seen.push(other.value);
+      });
+      return d;
+    });
+    other.value = 1;
+    expect(seen).toEqual([0, 1]);
+    dispose();
+  });
+
   it('disposes nested owners and runs cleanup callbacks on re-run and root disposal', () => {
     const toggle = signal(true);
     const cleanups: string[] = [];

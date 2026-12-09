@@ -115,20 +115,31 @@ export function batch<T>(fn: () => T): T {
   }
 }
 
+let flushing = false;
+
 function flushEffects(): void {
+  // An effect that schedules another one gets here again through `batch` while the loop below is still
+  // running: leave the work to that loop. Its round counter then also covers those effects, and an
+  // effect that triggers itself is reported by the guard instead of recursing until the stack overflows.
+  if (flushing) return;
+  flushing = true;
   let guard = 0;
-  while (pendingEffects.size > 0) {
-    if (++guard > 1000) {
+  try {
+    while (pendingEffects.size > 0) {
+      if (++guard > 1000) {
+        pendingEffects.clear();
+        throw new Error('[Jazor] Infinite reactive effect loop detected.');
+      }
+      const queue = Array.from(pendingEffects);
       pendingEffects.clear();
-      throw new Error('[Jazor] Infinite reactive effect loop detected.');
-    }
-    const queue = Array.from(pendingEffects);
-    pendingEffects.clear();
-    for (const eff of queue) {
-      if (!eff.disposed) {
-        eff.runIfNeeded();
+      for (const eff of queue) {
+        if (!eff.disposed) {
+          eff.runIfNeeded();
+        }
       }
     }
+  } finally {
+    flushing = false;
   }
 }
 
@@ -448,7 +459,9 @@ export function deepReactive<T>(value: T): T {
         const origMethod = Reflect.get(target, prop, target) as (...args: unknown[]) => unknown;
         return (...args: unknown[]) => {
           return batch(() => {
-            const res = origMethod.apply(receiver, args);
+            // The native method reads `length` and the indices through this proxy: that must not
+            // subscribe the running effect to the very array it is changing.
+            const res = untrack(() => origMethod.apply(receiver, args));
             getTrigger('length').trigger();
             getTrigger(ITERATE_KEY).trigger();
             return res;
