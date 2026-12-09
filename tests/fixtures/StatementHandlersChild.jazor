@@ -1,0 +1,5 @@
+<button class="send" @onclick="() => onSend?.()">send</button>
+
+@code {
+    let { onSend } = $props();
+}

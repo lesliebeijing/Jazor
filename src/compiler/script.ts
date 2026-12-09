@@ -347,6 +347,22 @@ function walkAndRewrite(
   }
 }
 
+/**
+ * Statements rather than one expression, e.g. an event handler body like `count++; save()`.
+ * Parsed as a block so that declarations inside shadow component state the same way they do in `@code`.
+ */
+function rewriteStatements(code: string, bindings: Map<string, BindingInfo>): string {
+  let ast: AstNode;
+  try {
+    ast = parseModule(`{\n${code}\n}`);
+  } catch {
+    return code;
+  }
+  const ms = new MagicString(code);
+  walkAndRewrite(ast.body[0], ms, bindings, [], undefined, 2); // 2 = the `{` and the newline in front of the block
+  return ms.toString();
+}
+
 export function rewriteExpression(
   expr: string,
   bindings: Map<string, BindingInfo>,
@@ -365,8 +381,9 @@ export function rewriteExpression(
   try {
     ast = parseExpressionAst(wrapped);
   } catch {
-    // Fallback if expression isn't parseable cleanly
-    return trimmed;
+    // Not one expression: statements, which event handlers accept. Left as written, their references to
+    // `$state` would reach the browser as undefined identifiers.
+    return rewriteStatements(trimmed, merged);
   }
 
   const ms = new MagicString(trimmed);

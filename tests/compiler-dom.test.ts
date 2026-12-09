@@ -4,6 +4,7 @@ import { mount } from '../src/runtime/index.ts';
 import App from '../playground/App.jazor';
 import CounterDemo from '../playground/components/CounterDemo.jazor';
 import TodoDemo from '../playground/components/TodoDemo.jazor';
+import StatementHandlers from './fixtures/StatementHandlers.jazor';
 
 describe('Jazor Compiler + DOM E2E (via vite-plugin-jazor)', () => {
   it('renders CounterDemo, updates fine-grained text, @if branches, and @switch', () => {
@@ -198,4 +199,38 @@ describe('Jazor Compiler + DOM E2E (via vite-plugin-jazor)', () => {
     ).not.toThrow();
   });
 
+  it('rewrites $state references inside statement-form event handlers', () => {
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    const unmount = mount(StatementHandlers, host);
+
+    const text = (selector: string) => host.querySelector(selector)?.textContent;
+    const click = (selector: string) => (host.querySelector(selector) as HTMLElement).click();
+
+    click('.expr');
+    click('.semicolon');
+    click('.two');
+    expect(text('.count')).toBe('3');
+    expect(text('.trail')).toBe('3');
+
+    click('.if'); // count > 0
+    expect(text('.count')).toBe('2');
+    click('.comment');
+    expect(text('.count')).toBe('0');
+    click('.if'); // count === 0: the statement must not run
+    expect(text('.count')).toBe('0');
+
+    click('.multi');
+    expect(text('.count')).toBe('1');
+
+    click('.shadow'); // a handler-local `count` shadows the state of the same name
+    expect(text('.count')).toBe('1');
+    expect(text('.local')).toBe('5');
+
+    click('.send'); // component callback, also written as statements
+    expect(text('.log')).toBe('sent|twice');
+
+    unmount();
+    host.remove();
+  });
 });

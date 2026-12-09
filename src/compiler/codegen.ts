@@ -242,7 +242,8 @@ export function generateCode(doc: JazorDocument, options: CompileOptions = {}): 
 
   function emitEventHandler(
     rawExpr: string,
-    localBindings: Map<string, BindingInfo>
+    localBindings: Map<string, BindingInfo>,
+    indent: string
   ): string {
     const rewritten = rewriteExpression(rawExpr, templateBindings, localBindings);
     try {
@@ -256,7 +257,9 @@ export function generateCode(doc: JazorDocument, options: CompileOptions = {}): 
     } catch {
       // fall through
     }
-    return `() => { ${rewritten}; }`;
+    // Statements, on lines of their own: a trailing `// comment` must not swallow the closing brace.
+    const body = rewritten.split('\n').map((line) => `${indent}  ${line}`).join('\n');
+    return `() => {\n${body}\n${indent}}`;
   }
 
   function emitEventAttr(
@@ -266,7 +269,7 @@ export function generateCode(doc: JazorDocument, options: CompileOptions = {}): 
     indent: string
   ): string {
     runtimeImports.add('_on');
-    const handlerCode = emitEventHandler(attr.expression, localBindings);
+    const handlerCode = emitEventHandler(attr.expression, localBindings, indent);
     const modObj: Record<string, boolean> = {};
     for (const m of attr.modifiers) {
       const low = m.toLowerCase();
@@ -317,7 +320,7 @@ export function generateCode(doc: JazorDocument, options: CompileOptions = {}): 
       } else if (attr.type === 'EventAttribute') {
         // Map `@onclick` -> `onclick` AND `onClick`? Preserve exact `on${event}` or camelCase `on${Cap}`
         const propName = `on${attr.event[0].toUpperCase()}${attr.event.slice(1)}`;
-        const handlerCode = emitEventHandler(attr.expression, localBindings);
+        const handlerCode = emitEventHandler(attr.expression, localBindings, indent);
         propEntries.push(`${JSON.stringify(propName)}: ${handlerCode}`);
       } else if (attr.type === 'BindAttribute') {
         const propName = attr.property ?? 'value';

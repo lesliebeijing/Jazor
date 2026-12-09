@@ -1,0 +1,25 @@
+@import StatementHandlersChild from './StatementHandlersChild.jazor';
+
+<button class="expr" @onclick="count++">+1</button>
+<button class="semicolon" @onclick="count++;">+1 with a trailing semicolon</button>
+<button class="two" @onclick="count++; trail.push(count)">two statements</button>
+<button class="if" @onclick="if (count > 0) count--">if statement</button>
+<button class="comment" @onclick="count = 0; // reset">reset, with a comment</button>
+<button class="multi" @onclick="
+    const next = count + 1;
+    count = next;
+">multi-line</button>
+<button class="shadow" @onclick="const count = 5; local = count;">a local that shadows a state</button>
+<StatementHandlersChild @onSend="log.push('sent'); log.push('twice')" />
+
+<p class="count">@count</p>
+<p class="trail">@trail.join(",")</p>
+<p class="local">@local</p>
+<p class="log">@log.join("|")</p>
+
+@code {
+    let count = $state(0);
+    let trail = $state([]);
+    let local = $state("");
+    let log = $state([]);
+}
