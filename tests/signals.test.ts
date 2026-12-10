@@ -168,6 +168,32 @@ describe('Jazor Signals Runtime', () => {
     dispose();
   });
 
+  it('runs the effects queued behind one that throws, then raises the error', () => {
+    const source = signal(0);
+    const seen: number[] = [];
+
+    const dispose = createRoot((d) => {
+      effect(() => {
+        if (source.value === 1) throw new Error('the first effect failed');
+      });
+      effect(() => {
+        seen.push(source.value);
+      });
+      return d;
+    });
+
+    // The error is still reported, but it does not keep the effect queued behind it from running…
+    expect(() => {
+      source.value = 1;
+    }).toThrow('the first effect failed');
+    expect(seen).toEqual([0, 1]);
+
+    // …nor leave it behind: the next change reaches it as before.
+    source.value = 2;
+    expect(seen).toEqual([0, 1, 2]);
+    dispose();
+  });
+
   it('disposes nested owners and runs cleanup callbacks on re-run and root disposal', () => {
     const toggle = signal(true);
     const cleanups: string[] = [];

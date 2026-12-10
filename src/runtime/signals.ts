@@ -124,6 +124,8 @@ function flushEffects(): void {
   if (flushing) return;
   flushing = true;
   let guard = 0;
+  let firstError: unknown;
+  let failed = false;
   try {
     while (pendingEffects.size > 0) {
       if (++guard > 1000) {
@@ -132,15 +134,24 @@ function flushEffects(): void {
       }
       const queue = Array.from(pendingEffects);
       pendingEffects.clear();
+      // One effect that throws must not keep the rest of the round from running: they all run, and the
+      // first error is raised once the queue is empty.
       for (const eff of queue) {
-        if (!eff.disposed) {
+        if (eff.disposed) continue;
+        try {
           eff.runIfNeeded();
+        } catch (error) {
+          if (!failed) {
+            failed = true;
+            firstError = error;
+          }
         }
       }
     }
   } finally {
     flushing = false;
   }
+  if (failed) throw firstError;
 }
 
 function trackSource(source: Source): void {

@@ -108,15 +108,15 @@ cd Jazor
 npm install
 
 npm run dev        # 打开 http://localhost:5173
-npm test           # 17 个测试：8 个响应式核心 + 3 个解析器 + 6 个编译 + DOM
+npm test           # 18 个测试：9 个响应式核心 + 3 个解析器 + 6 个编译 + DOM
 npm run typecheck  # tsc --noEmit
 npm run build      # 把 playground 打包到 dist/
 ```
 
 | 产物（Vite 生产构建） | 大小 |
 |---|---|
-| playground（上面截图里的页面） | 25.39 kB，gzip 8.39 kB |
-| 只有一个 `.jazor` 文件的最小应用（运行时 + 组件） | 6.74 kB，gzip 2.69 kB |
+| playground（上面截图里的页面） | 25.44 kB，gzip 8.41 kB |
+| 只有一个 `.jazor` 文件的最小应用（运行时 + 组件） | 6.79 kB，gzip 2.71 kB |
 
 运行时没有任何依赖，也不需要序列化或 hydration；编译器只依赖 `acorn` 和 `magic-string`，只在构建期运行，不进产物。
 
